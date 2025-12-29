@@ -1,0 +1,648 @@
+```html
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>6. Sınıf - Gezegenler (Uzay Teması)</title>
+  <style>
+    :root{
+      --bg:#070b16; --card:rgba(14,20,40,.78); --text:#e8eefc; --muted:rgba(232,238,252,.75);
+      --pri:#2b62ff; --ghost:rgba(255,255,255,.09);
+      --ok:rgba(60,255,140,.18); --okb:rgba(60,255,140,.35);
+      --bad:rgba(255,60,60,.18); --badb:rgba(255,60,60,.35);
+      --line:rgba(255,255,255,.10);
+    }
+
+    /* Space background */
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(76,70,255,.18), transparent 55%),
+        radial-gradient(900px 700px at 80% 30%, rgba(43,98,255,.14), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(255,120,180,.10), transparent 55%),
+        linear-gradient(180deg, #050713, #060a18 55%, #040611);
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.9) 50%, transparent 52%),
+        radial-gradient(1px 1px at 25% 60%, rgba(255,255,255,.8) 50%, transparent 52%),
+        radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,.75) 50%, transparent 52%),
+        radial-gradient(2px 2px at 85% 75%, rgba(255,255,255,.85) 50%, transparent 52%),
+        radial-gradient(1px 1px at 55% 15%, rgba(255,255,255,.7) 50%, transparent 52%),
+        radial-gradient(1px 1px at 40% 85%, rgba(255,255,255,.7) 50%, transparent 52%),
+        radial-gradient(2px 2px at 15% 85%, rgba(255,255,255,.85) 50%, transparent 52%),
+        radial-gradient(1px 1px at 92% 18%, rgba(255,255,255,.7) 50%, transparent 52%),
+        radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,.6) 50%, transparent 52%),
+        radial-gradient(1px 1px at 60% 55%, rgba(255,255,255,.65) 50%, transparent 52%);
+      opacity:.55;
+      pointer-events:none;
+      animation: drift 18s linear infinite;
+    }
+    @keyframes drift{ 0%{transform:translateY(0)} 100%{transform:translateY(18px)} }
+    body::after{
+      content:"";
+      position:fixed; inset:-40px;
+      background: radial-gradient(600px 300px at 30% 70%, rgba(255,255,255,.06), transparent 60%);
+      opacity:.25;
+      pointer-events:none;
+      filter: blur(12px);
+    }
+
+    .wrap{ max-width:980px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 18px 50px rgba(0,0,0,.38);
+      backdrop-filter: blur(10px);
+    }
+    h1{ margin:0 0 6px; font-size:20px; }
+    p{ margin:10px 0; line-height:1.5; color:rgba(232,238,252,.92); }
+    .badge{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.09); font-size:12px; border:1px solid var(--line); }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+    button{ border:1px solid transparent; border-radius:12px; padding:10px 14px; font-weight:800; cursor:pointer; }
+    button:disabled{ opacity:.45; cursor:not-allowed; }
+    .primary{ background:var(--pri); color:white; }
+    .ghost{ background:var(--ghost); color:var(--text); border:1px solid var(--line); }
+    .danger{ background:var(--bad); border:1px solid var(--badb); color:#ffd0d0; }
+    .box{ margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.06); border:1px dashed rgba(255,255,255,.22); }
+    .muted{ color:var(--muted); font-size:13px; }
+    .grid{ display:grid; grid-template-columns: 1.15fr .85fr; gap:12px; }
+    @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.09); font-size:12px; margin-right:6px; margin-top:6px; border:1px solid var(--line); }
+    .resultOk{ background:var(--ok); border:1px solid var(--okb); }
+    .resultBad{ background:var(--bad); border:1px solid var(--badb); }
+    .kbd{ font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .big{ font-size:26px; font-weight:900; }
+
+    /* Planet visuals */
+    .pbtn{ display:inline-flex; align-items:center; gap:10px; padding:10px 12px; }
+    .planetIcon{
+      width:18px; height:18px; border-radius:50%;
+      position:relative; flex:0 0 auto;
+      box-shadow: inset -4px -5px 0 rgba(0,0,0,.22), 0 0 14px rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+    }
+    .ring::after{
+      content:""; position:absolute; left:-7px; top:7px;
+      width:32px; height:10px; border-radius:999px;
+      border:2px solid rgba(255,255,255,.25); transform: rotate(-12deg);
+      box-shadow: 0 0 10px rgba(255,255,255,.08);
+    }
+    .mercury{ background: radial-gradient(circle at 30% 30%, #cfd7df, #7a8793); }
+    .venus  { background: radial-gradient(circle at 30% 30%, #ffe6a6, #c48a2a); }
+    .earth  { background: radial-gradient(circle at 30% 30%, #77d5ff, #1b4dd6); }
+    .mars   { background: radial-gradient(circle at 30% 30%, #ffb3a3, #b1381f); }
+    .jupiter{ background: radial-gradient(circle at 30% 30%, #ffe0b8, #b07b4f); }
+    .saturn { background: radial-gradient(circle at 30% 30%, #fff1c9, #c6a35b); }
+    .uranus { background: radial-gradient(circle at 30% 30%, #c8fff6, #4fb7c7); }
+    .neptune{ background: radial-gradient(circle at 30% 30%, #7ea7ff, #2140c9); }
+
+    /* Hint accordion */
+    .hintHeader{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .hintBody{ display:none; margin-top:10px; }
+    .hintOpen .hintBody{ display:block; }
+
+    /* AI panel */
+    .aiTitle{ font-weight:900; }
+    .aiSteps{ margin:8px 0 0; padding-left:18px; color:rgba(232,238,252,.9); }
+    .aiChip{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(43,98,255,.14); border:1px solid rgba(43,98,255,.25); font-size:12px; }
+
+    /* Flash card */
+    input[type="text"]{
+      width:100%; box-sizing:border-box;
+      padding:10px 12px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06); color:var(--text);
+      outline:none;
+    }
+    .planetHero{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:14px; border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.05);
+    }
+    .heroLeft{ display:flex; align-items:center; gap:12px; }
+    .heroIcon{
+      width:44px; height:44px; border-radius:50%;
+      position:relative;
+      box-shadow: inset -8px -10px 0 rgba(0,0,0,.22), 0 0 22px rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .heroRing::after{
+      content:""; position:absolute; left:-16px; top:20px;
+      width:76px; height:18px; border-radius:999px;
+      border:3px solid rgba(255,255,255,.22); transform: rotate(-12deg);
+      box-shadow: 0 0 12px rgba(255,255,255,.10);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Gezegenler – 6. Sınıf İnteraktif 🚀</h1>
+      <div class="badge" id="badge">Hazırlık</div>
+
+      <!-- INTRO -->
+      <div id="screenIntro">
+        <p>
+          Üç mini oyun var: <b>Sırala</b>, <b>Bilgi Testi</b>, <b>Hızlı Kartlar</b>.
+          Her oyunda gezegenleri farklı şekilde öğrenirsin.
+        </p>
+        <div class="box">
+          <div class="muted">Oyunlar</div>
+          <div class="row">
+            <button class="ghost" data-action="go" data-target="order">1) Sırala (Güneş’e yakın → uzak)</button>
+            <button class="ghost" data-action="go" data-target="quiz">2) Bilgi Testi</button>
+            <button class="ghost" data-action="go" data-target="flash">3) Hızlı Kartlar</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="aiTitle">Yapay zekâ bağlantısı (kısa)</div>
+          <p class="muted" style="margin-top:8px;">
+            Bu sayfadaki oyunlar “AI gibi düşünmeyi” gösterir:
+            <b>girdi al → kontrol et → geri bildirim ver</b>.
+          </p>
+        </div>
+      </div>
+
+      <!-- ORDER -->
+      <div id="screenOrder" style="display:none;">
+        <p><b>1) Sırala:</b> Gezegenleri Güneş’e en yakından en uzağa doğru seç.</p>
+
+        <div class="grid">
+          <div>
+            <div class="box">
+              <div class="muted">Gezegenler (tıkla)</div>
+              <div class="row" id="orderChoices"></div>
+            </div>
+
+            <div class="box">
+              <div class="muted">Senin sıralaman</div>
+              <div id="picked" style="margin-top:8px;"></div>
+              <div class="row">
+                <button class="primary" data-action="checkOrder">Kontrol Et</button>
+                <button class="ghost" data-action="undoPick">Geri Al</button>
+                <button class="danger" data-action="resetOrder">Sıfırla</button>
+              </div>
+            </div>
+
+            <div id="orderFeedback" class="box" style="display:none;"></div>
+
+            <div id="aiPanelOrder" class="box" style="display:none;">
+              <div class="hintHeader">
+                <div>
+                  <div class="aiTitle">Bu oyun yapay zekâ ile nasıl ilgili? 🤖</div>
+                  <div class="muted">Karşılaştırma + hata bulma + geri bildirim</div>
+                </div>
+                <span class="aiChip">AI Mantığı</span>
+              </div>
+              <ol class="aiSteps">
+                <li><b>Hedef</b>: Doğru gezegen sırası.</li>
+                <li><b>Girdi</b>: Senin seçtiğin sıra.</li>
+                <li><b>Karşılaştırma</b>: Doğru sıra ile kıyaslama.</li>
+                <li><b>Hata tespiti</b>: İlk yanlış adımı bulma.</li>
+                <li><b>Geri bildirim</b>: İpucu ile öğrenmeyi hızlandırma.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div>
+            <!-- Hidden hint (toggle) -->
+            <div id="hintBox" class="box">
+              <div class="hintHeader">
+                <div>
+                  <div class="muted" id="hintState">İpucu (gizli)</div>
+                  <div style="font-weight:900;">Butona tıklayınca açılır</div>
+                </div>
+                <button class="ghost" data-action="toggleHint" style="padding:8px 10px;" id="hintBtn">İpucunu Göster</button>
+              </div>
+
+              <div class="hintBody">
+                <p style="margin:10px 0 0;">
+                  Doğru sıra:
+                  <span class="kbd">Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün</span>
+                </p>
+                <p class="muted" style="margin-top:8px;">
+                  İpucu: İlk 4 gezegen “karasal”, son 4 gezegen “dev gezegen”dir.
+                </p>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="muted">Menü</div>
+              <div class="row">
+                <button class="ghost" data-action="home">Ana sayfa</button>
+                <button class="ghost" data-action="go" data-target="quiz">Bilgi Testi</button>
+                <button class="ghost" data-action="go" data-target="flash">Hızlı Kartlar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="screenQuiz" style="display:none;">
+        <p><b>2) Bilgi Testi:</b> Soruyu oku ve doğru seçeneği işaretle.</p>
+
+        <div class="grid">
+          <div>
+            <div class="box">
+              <div class="muted" id="qCount">Soru</div>
+              <div class="big" id="qText" style="margin-top:8px;"></div>
+              <div class="row" id="qChoices" style="margin-top:12px;"></div>
+            </div>
+
+            <div id="quizFeedback" class="box" style="display:none;"></div>
+
+            <div class="row">
+              <button class="ghost" data-action="nextQuiz" id="btnNextQ" style="display:none;">Sonraki</button>
+              <button class="danger" data-action="resetQuiz">Sıfırla</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="box">
+              <div class="aiTitle">Bu test yapay zekâ ile nasıl ilgili? 🤖</div>
+              <p class="muted" style="margin-top:8px;">
+                Bu da bir <b>sınıflandırma</b> örneği:
+                Soruyu görür → seçenekleri değerlendirir → doğru/yanlış sonucunu verir.
+                Yapay zekâlar da benzer şekilde seçim yapar.
+              </p>
+              <ul class="aiSteps">
+                <li><b>Girdi:</b> Sorun + seçimin</li>
+                <li><b>Kontrol:</b> Doğru cevapla karşılaştırma</li>
+                <li><b>Çıktı:</b> Sonuç + açıklama</li>
+              </ul>
+            </div>
+
+            <div class="box">
+              <div class="muted">Menü</div>
+              <div class="row">
+                <button class="ghost" data-action="home">Ana sayfa</button>
+                <button class="ghost" data-action="go" data-target="order">Sırala</button>
+                <button class="ghost" data-action="go" data-target="flash">Hızlı Kartlar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLASH -->
+      <div id="screenFlash" style="display:none;">
+        <p><b>3) Hızlı Kartlar:</b> Bir gezegen seç, kısa bilgiyi gör.</p>
+
+        <div class="grid">
+          <div class="box">
+            <div class="muted">Gezegen seç</div>
+            <div class="row" id="flashBtns" style="margin-top:10px;"></div>
+
+            <div class="box" style="margin-top:12px;">
+              <div class="muted">Ara</div>
+              <input type="text" id="search" placeholder="Örn: Mars" />
+              <div class="muted" style="margin-top:8px;">Gezegen adını yazınca otomatik seçer.</div>
+            </div>
+
+            <div class="box">
+              <div class="aiTitle">Bu bölüm AI ile nasıl ilgili? 🤖</div>
+              <p class="muted" style="margin-top:8px;">
+                Arama kutusu “eşleştirme” yapar: Yazdığın metni gezegen adıyla eşleştirir.
+                Yapay zekâlar da metinleri benzer şekilde analiz eder.
+              </p>
+            </div>
+          </div>
+
+          <div class="box" id="flashCard">
+            <div class="muted">Kart</div>
+            <p style="margin-top:8px;">Bir gezegen seç.</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="ghost" data-action="home">Ana sayfa</button>
+          <button class="ghost" data-action="go" data-target="order">Sırala</button>
+          <button class="ghost" data-action="go" data-target="quiz">Bilgi Testi</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ================= DATA =================
+    const PLANETS = [
+      { name:"Merkür", css:"mercury", ring:false, info:["Güneş’e en yakın gezegen.", "En küçük gezegen."], tag:["Yakın","Küçük"] },
+      { name:"Venüs",  css:"venus",   ring:false, info:["En sıcak gezegen (yoğun atmosfer).", "Dünya’ya benzer büyüklükte."], tag:["Sıcak","Kalın atmosfer"] },
+      { name:"Dünya",  css:"earth",   ring:false, info:["Üzerinde yaşam bildiğimiz tek gezegen.", "Bol su ve oksijen var."], tag:["Yaşam","Su"] },
+      { name:"Mars",   css:"mars",    ring:false, info:["Kızıl gezegen olarak bilinir.", "İnce atmosferi vardır."], tag:["Kızıl","İnce atmosfer"] },
+      { name:"Jüpiter",css:"jupiter", ring:false, info:["En büyük gezegen.", "Gaz devidir."], tag:["En büyük","Gaz"] },
+      { name:"Satürn", css:"saturn",  ring:true,  info:["Halkalarıyla ünlüdür.", "Gaz devidir."], tag:["Halkalı","Gaz"] },
+      { name:"Uranüs", css:"uranus",  ring:true,  info:["Yan yatmış gibi döner.", "Buz devi olarak bilinir."], tag:["Eğik","Buz devi"] },
+      { name:"Neptün", css:"neptune", ring:false, info:["En uzak gezegen.", "Rüzgârları güçlü olabilir."], tag:["Uzak","Rüzgarlı"] }
+    ];
+    const ORDER = ["Merkür","Venüs","Dünya","Mars","Jüpiter","Satürn","Uranüs","Neptün"];
+
+    const QUIZ = [
+      { q:"Güneş’e en yakın gezegen hangisidir?", a:"Merkür", choices:["Merkür","Mars","Neptün","Satürn"], exp:"Merkür, Güneş’e en yakın gezegendir." },
+      { q:"En büyük gezegen hangisidir?", a:"Jüpiter", choices:["Dünya","Jüpiter","Venüs","Uranüs"], exp:"Jüpiter, Güneş Sistemi’nin en büyük gezegenidir." },
+      { q:"Halkalarıyla ünlü gezegen hangisidir?", a:"Satürn", choices:["Satürn","Mars","Merkür","Dünya"], exp:"Satürn’ün belirgin halkaları vardır." },
+      { q:"Kızıl gezegen hangisidir?", a:"Mars", choices:["Mars","Venüs","Neptün","Jüpiter"], exp:"Mars, kızıl rengiyle tanınır." },
+      { q:"Üzerinde yaşam bildiğimiz tek gezegen hangisidir?", a:"Dünya", choices:["Dünya","Venüs","Merkür","Uranüs"], exp:"Yaşam için uygun koşullar Dünya’dadır." }
+    ];
+
+    // ================= UI HELPERS =================
+    const badge = document.getElementById("badge");
+    function show(id){
+      ["screenIntro","screenOrder","screenQuiz","screenFlash"].forEach(x=>{
+        document.getElementById(x).style.display = (x===id) ? "block" : "none";
+      });
+    }
+    function home(){
+      badge.textContent = "Hazırlık";
+      show("screenIntro");
+    }
+    function go(which){
+      if(which==="order"){ initOrder(); show("screenOrder"); badge.textContent="Oyun 1: Sırala"; }
+      if(which==="quiz"){ initQuiz(); show("screenQuiz"); badge.textContent="Oyun 2: Bilgi Testi"; }
+      if(which==="flash"){ initFlash(); show("screenFlash"); badge.textContent="Oyun 3: Hızlı Kartlar"; }
+    }
+
+    function iconHTML(p, size="small"){
+      const ringClass = p.ring ? " ring" : "";
+      if(size==="small") return `<span class="planetIcon ${p.css}${ringClass}"></span>`;
+      const heroRing = p.ring ? " heroRing" : "";
+      return `<span class="heroIcon ${p.css}${heroRing}"></span>`;
+    }
+
+    // ================= ORDER GAME =================
+    let picked = [];
+    function initOrder(){
+      picked = [];
+      renderOrderChoices();
+      renderPicked();
+
+      const fb = document.getElementById("orderFeedback");
+      fb.style.display = "none"; fb.className = "box"; fb.innerHTML = "";
+
+      document.getElementById("aiPanelOrder").style.display = "none";
+
+      // hint reset (closed)
+      const hintBox = document.getElementById("hintBox");
+      hintBox.classList.remove("hintOpen");
+      document.getElementById("hintBtn").textContent = "İpucunu Göster";
+      document.getElementById("hintState").textContent = "İpucu (gizli)";
+    }
+
+    function renderOrderChoices(){
+      const wrap = document.getElementById("orderChoices");
+      wrap.innerHTML = "";
+      PLANETS.forEach(p=>{
+        const b = document.createElement("button");
+        b.className = "ghost pbtn";
+        b.innerHTML = `${iconHTML(p)} <span>${p.name}</span>`;
+        b.disabled = picked.includes(p.name);
+        b.addEventListener("click", ()=> pickPlanet(p.name));
+        wrap.appendChild(b);
+      });
+    }
+
+    function pickPlanet(name){
+      if(picked.includes(name)) return;
+      picked.push(name);
+      renderOrderChoices();
+      renderPicked();
+    }
+
+    function renderPicked(){
+      const el = document.getElementById("picked");
+      if(picked.length===0){
+        el.innerHTML = `<span class="muted">Henüz seçim yok.</span>`;
+        return;
+      }
+      el.innerHTML = picked.map((n,i)=>`<span class="pill">${i+1}. ${n}</span>`).join(" ");
+    }
+
+    function undoPick(){
+      if(picked.length===0) return;
+      picked.pop();
+      renderOrderChoices();
+      renderPicked();
+    }
+
+    function resetOrder(){ initOrder(); }
+
+    function checkOrder(){
+      const fb = document.getElementById("orderFeedback");
+      fb.style.display = "block";
+
+      if(picked.length !== ORDER.length){
+        fb.className = "box resultBad";
+        fb.innerHTML = `
+          <div style="font-weight:900;">❌ Eksik</div>
+          <p class="muted" style="margin-top:6px;">
+            Lütfen tüm gezegenleri seç. Şu an <b>${picked.length} / ${ORDER.length}</b>.
+          </p>`;
+        document.getElementById("aiPanelOrder").style.display = "block";
+        return;
+      }
+
+      let wrongAt = -1;
+      for(let i=0;i<ORDER.length;i++){
+        if(picked[i]!==ORDER[i]){ wrongAt = i; break; }
+      }
+
+      if(wrongAt === -1){
+        fb.className = "box resultOk";
+        fb.innerHTML = `
+          <div style="font-weight:900;">✅ Harika!</div>
+          <p class="muted" style="margin-top:6px;">
+            Doğru sıraladın: <span class="kbd">${ORDER.join(", ")}</span>
+          </p>`;
+      } else {
+        fb.className = "box resultBad";
+        fb.innerHTML = `
+          <div style="font-weight:900;">❌ Yaklaştın</div>
+          <p class="muted" style="margin-top:6px;">
+            <b>${wrongAt+1}.</b> sırada hata var. Sen <b>${picked[wrongAt]}</b> seçtin,
+            doğrusu <b>${ORDER[wrongAt]}</b> olmalıydı.
+          </p>
+          <p class="muted">İpucu: İlk yanlış adımı bulmak “hata tespiti”dir.</p>
+        `;
+      }
+
+      document.getElementById("aiPanelOrder").style.display = "block";
+    }
+
+    function toggleHint(){
+      const hintBox = document.getElementById("hintBox");
+      const isOpen = hintBox.classList.toggle("hintOpen");
+      document.getElementById("hintBtn").textContent = isOpen ? "İpucunu Gizle" : "İpucunu Göster";
+      document.getElementById("hintState").textContent = isOpen ? "İpucu (açık)" : "İpucu (gizli)";
+    }
+
+    // ================= QUIZ =================
+    let qi = 0, qLocked = false, qScore = 0;
+
+    function initQuiz(){
+      qi = 0; qLocked = false; qScore = 0;
+      renderQuiz();
+      document.getElementById("quizFeedback").style.display = "none";
+      document.getElementById("btnNextQ").style.display = "none";
+    }
+
+    function renderQuiz(){
+      qLocked = false;
+      const item = QUIZ[qi];
+      document.getElementById("qCount").textContent = `Soru ${qi+1} / ${QUIZ.length}  •  Skor: ${qScore}`;
+      document.getElementById("qText").textContent = item.q;
+
+      const wrap = document.getElementById("qChoices");
+      wrap.innerHTML = "";
+      item.choices.forEach(ch=>{
+        const p = PLANETS.find(x=>x.name===ch);
+        const b = document.createElement("button");
+        b.className = "ghost pbtn";
+        b.innerHTML = `${p ? iconHTML(p) : ""} <span>${ch}</span>`;
+        b.addEventListener("click", ()=> answerQuiz(ch));
+        wrap.appendChild(b);
+      });
+    }
+
+    function answerQuiz(choice){
+      if(qLocked) return;
+      qLocked = true;
+
+      const item = QUIZ[qi];
+      const ok = (choice === item.a);
+      if(ok) qScore++;
+
+      const fb = document.getElementById("quizFeedback");
+      fb.style.display = "block";
+      fb.className = "box " + (ok ? "resultOk" : "resultBad");
+      fb.innerHTML = `
+        <div style="font-weight:900; font-size:16px;">${ok ? "✅ Doğru" : "❌ Yanlış"}</div>
+        <p class="muted" style="margin-top:6px;">
+          Senin cevabın: <b>${choice}</b><br/>
+          Doğru cevap: <b>${item.a}</b>
+        </p>
+        <p class="muted">${item.exp}</p>
+      `;
+
+      document.getElementById("btnNextQ").style.display = "inline-block";
+      document.getElementById("qCount").textContent = `Soru ${qi+1} / ${QUIZ.length}  •  Skor: ${qScore}`;
+    }
+
+    function nextQuiz(){
+      if(!qLocked) return;
+      qi++;
+      document.getElementById("quizFeedback").style.display = "none";
+      document.getElementById("btnNextQ").style.display = "none";
+
+      if(qi >= QUIZ.length){
+        document.getElementById("qText").textContent = "Test bitti!";
+        document.getElementById("qChoices").innerHTML = "";
+        const fb = document.getElementById("quizFeedback");
+        fb.style.display = "block";
+        fb.className = "box resultOk";
+        fb.innerHTML = `
+          <div style="font-weight:900;">✅ Tamamlandı</div>
+          <p class="muted" style="margin-top:6px;">Skorun: <b>${qScore} / ${QUIZ.length}</b></p>
+        `;
+        document.getElementById("qCount").textContent = `Skor: ${qScore} / ${QUIZ.length}`;
+        qLocked = true;
+        return;
+      }
+      renderQuiz();
+    }
+
+    function resetQuiz(){ initQuiz(); }
+
+    // ================= FLASH =================
+    function initFlash(){
+      const wrap = document.getElementById("flashBtns");
+      wrap.innerHTML = "";
+      PLANETS.forEach(p=>{
+        const b = document.createElement("button");
+        b.className = "ghost pbtn";
+        b.innerHTML = `${iconHTML(p)} <span>${p.name}</span>`;
+        b.addEventListener("click", ()=> showPlanet(p.name));
+        wrap.appendChild(b);
+      });
+
+      document.getElementById("search").value = "";
+      document.getElementById("flashCard").innerHTML =
+        `<div class="muted">Kart</div><p style="margin-top:8px;">Bir gezegen seç.</p>`;
+    }
+
+    function showPlanet(name){
+      const p = PLANETS.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      const card = document.getElementById("flashCard");
+      if(!p){
+        card.innerHTML = `<div class="muted">Kart</div><p style="margin-top:8px;">Gezegen bulunamadı.</p>`;
+        return;
+      }
+      card.innerHTML = `
+        <div class="muted">Kart</div>
+        <div class="planetHero" style="margin-top:10px;">
+          <div class="heroLeft">
+            ${iconHTML(p,"big")}
+            <div>
+              <div style="font-weight:900; font-size:18px;">${p.name}</div>
+              <div class="muted" style="margin-top:2px;">${p.tag.join(" • ")}</div>
+            </div>
+          </div>
+          <div class="badge">Gezegen</div>
+        </div>
+
+        <div class="box" style="margin-top:12px;">
+          <div class="muted">Kısa bilgi</div>
+          <ul style="margin:8px 0 0; color:rgba(232,238,252,.9);">
+            ${p.info.map(x=>`<li>${x}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    function searchPlanet(){
+      const val = document.getElementById("search").value.trim().toLowerCase();
+      if(!val) return;
+      const match = PLANETS.find(p=>p.name.toLowerCase().startsWith(val));
+      if(match) showPlanet(match.name);
+    }
+
+    // ================= EVENT DELEGATION =================
+    document.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button[data-action]");
+      if(!btn) return;
+
+      const action = btn.getAttribute("data-action");
+      const target = btn.getAttribute("data-target");
+
+      if(action === "home") home();
+      if(action === "go") go(target);
+
+      if(action === "checkOrder") checkOrder();
+      if(action === "undoPick") undoPick();
+      if(action === "resetOrder") resetOrder();
+      if(action === "toggleHint") toggleHint();
+
+      if(action === "nextQuiz") nextQuiz();
+      if(action === "resetQuiz") resetQuiz();
+    });
+
+    document.getElementById("search").addEventListener("input", searchPlanet);
+
+    // Start
+    home();
+  </script>
+</body>
+</html>
+```
